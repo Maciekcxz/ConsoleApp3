@@ -1,7 +1,5 @@
-﻿
 using System;
 using ConsoleApp3;
-using KontoNaMonety;
 
 namespace KontoNaMonety
 {
@@ -9,33 +7,27 @@ namespace KontoNaMonety
     {
         static void Main(string[] args)
         {
-            // Tworzymy dwa niezależne konta, żeby pokazać działanie programu
-            // dla różnych użytkowników.
-            Konto kontonaMonety = new Konto();
-            Konto kontoTestowe = new Konto();
-
-            // Automat służy wyłącznie do wpłat na konto.
+            // Tworzymy konto, automat do wpłat i osobny bankomat.
+            Konto konto = new Konto();
+            Konto drugieKonto = new Konto();
             Automat automat = new Automat();
-
-            // Bankomat jest osobnym urządzeniem i na początku nie ma w sobie monet.
             Bankomat bankomat = new Bankomat();
 
-            // Wyświetlamy numer pierwszego konta.
-            Console.WriteLine($"Numer konta: {kontonaMonety.NumerKonta}");
+            Console.WriteLine("Numer konta: " + konto.NumerKonta);
+            Console.WriteLine("Numer drugiego konta: " + drugieKonto.NumerKonta);
 
-            // Testujemy przyjmowanie poprawnych monet oraz błędnych danych:
-            // "abc" nie jest liczbą, a 7 zł nie jest obsługiwanym nominałem.
-            automat.WrzucMonety("1 2 0.5 abc 7", kontonaMonety);
+            // Wpłacamy monety przez automat do wpłat.
+            // Zaakceptowane monety zwiększą saldo konta.
+            // Czwarta moneta 5 zł pokazuje, że automat ma ograniczoną pojemność.
+            automat.WrzucMonety("5 5 5 5 2 2 1 1 0.5 0.5 abc 7", konto);
 
-            // Sprawdzamy przyjmowanie kolejnych poprawnych monet.
-            automat.WrzucMonety("5 2 1 0.5", kontonaMonety);
-
-            // Wrzucamy kilka monet 5-złotowych, aby sprawdzić ograniczenie pojemności.
-            automat.WrzucMonety("5 5 5 5", kontonaMonety);
+            // Wpłata na drugie konto pokazuje, że konta mają osobne salda.
+            automat.WrzucMonety("1 0.5", drugieKonto);
 
             Console.WriteLine();
 
-            // Serwisant niezależnie ładuje monety do bankomatu.
+            // Serwisant ładuje własne monety do bankomatu.
+            // Te monety nie pochodzą z automatu do wpłat.
             bankomat.ZaladujMonety(5m, 2);
             bankomat.ZaladujMonety(2m, 3);
             bankomat.ZaladujMonety(1m, 5);
@@ -43,46 +35,33 @@ namespace KontoNaMonety
 
             Console.WriteLine();
 
-            // Wyświetlamy numer drugiego konta i wpłacamy na nie kilka monet.
-            Console.WriteLine($"Numer konta: {kontoTestowe.NumerKonta}");
-
-            automat.WrzucMonety("1 2 0.5", kontoTestowe);
+            // Bankomat może wydać 7 zł jako 5 zł + 2 zł.
+            bankomat.Wyplac(konto, 7m);
 
             Console.WriteLine();
 
-            // Pokazujemy aktualny stan pierwszego konta oraz historię jego wpłat.
-            Console.WriteLine("Stan konta pierwszego:");
-            Console.WriteLine($"{kontonaMonety.StanKonta()} zł");
-
-            kontonaMonety.PokazHistorieWplat();
+            // Ta wypłata jest większa niż saldo konta.
+            bankomat.Wyplac(konto, 100m);
 
             Console.WriteLine();
 
-            // Pokazujemy stan i historię wpłat drugiego konta.
-            Console.WriteLine("Stan konta testowego:");
-            Console.WriteLine($"{kontoTestowe.StanKonta()} zł");
-
-            kontoTestowe.PokazHistorieWplat();
+            // Konto ma pieniądze, ale bankomat nie ma monet 20 i 10 groszy.
+            // Dlatego nie może wydać dokładnie 4,30 zł.
+            bankomat.Wyplac(konto, 4.30m);
 
             Console.WriteLine();
 
-            // Wypłacamy kwotę, którą bankomat może złożyć z posiadanych monet.
-            bankomat.Wyplac(kontonaMonety, 7m);
+            // Pokazujemy końcowe saldo i historię wpłat.
+            Console.WriteLine("Końcowy stan konta: " + konto.StanKonta() + " zł");
+            konto.PokazHistorieWplat();
 
-            // Ta wypłata jest większa niż saldo konta, więc zostanie odrzucona.
-            bankomat.Wyplac(kontonaMonety, 100m);
-
-            // Konto ma wystarczające środki, ale bankomat nie ma monet 20 i 10 groszy,
-            // dlatego nie może wydać dokładnie kwoty 4,30 zł.
-            bankomat.Wyplac(kontonaMonety, 4.30m);
+            // Pokazujemy również monety, które zostały w automacie do wpłat.
+            automat.PokazMonety();
 
             Console.WriteLine();
 
-            // Na końcu pokazujemy saldo i stan monet w osobnym bankomacie.
-            Console.WriteLine("Końcowy stan konta pierwszego:");
-            Console.WriteLine(kontonaMonety.StanKonta() + " zł");
+            // Pokazujemy końcową zawartość bankomatu.
             bankomat.PokazMonety();
-
         }
     }
 }
