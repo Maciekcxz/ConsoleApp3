@@ -1,3 +1,4 @@
+
 using System;
 using System.Globalization;
 
@@ -5,83 +6,77 @@ namespace KontoNaMonety
 {
     internal class Automat
     {
-        // Ta lista jest używana przez automat i bankomat.
-        // Dzięki temu nominały są wpisane w kodzie tylko raz.
-        public static readonly decimal[] Nominaly =
+        private readonly decimal[] PrzyjmowaneMonety =
         {
             5m, 2m, 1m, 0.5m, 0.2m, 0.1m
         };
 
-        // Automat do wpłat przechowuje maksymalnie trzy monety każdego nominału.
-        private int[] liczbaMonet = new int[Nominaly.Length];
+        private int[] iloscMonet = new int[6];
 
-        public void WrzucMonety(string tekst, Konto konto)
+        private int pojemnosc = 3;
+
+        public void WrzucMonety(string tekstMonet, Konto konto)
         {
-            // Monety są wpisane jako tekst, np. "5 2 0.5".
-            string[] monety = tekst.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            string[] monety = tekstMonet.Split(' ');
+
             int przyjete = 0;
             int zwrocone = 0;
 
-            // Sprawdzamy każdą wpisaną monetę.
-            foreach (string tekstMonety in monety)
+            foreach (string moneta in monety)
             {
-                // Zamieniamy tekst na liczbę.
-                bool jestLiczba = decimal.TryParse(
-                    tekstMonety,
+                bool czyPoprawna = decimal.TryParse(
+                    moneta,
                     NumberStyles.Number,
                     CultureInfo.InvariantCulture,
-                    out decimal moneta
+                    out decimal wartosc
                 );
 
-                if (!jestLiczba)
+                if (!czyPoprawna)
                 {
-                    Console.WriteLine("Nieprawidłowa moneta: " + tekstMonety);
                     zwrocone++;
                     continue;
                 }
 
-                // Szukamy monety na wspólnej liście nominałów.
-                int numer = Array.IndexOf(Nominaly, moneta);
+                int indeks = Array.IndexOf(PrzyjmowaneMonety, wartosc);
 
-                if (numer == -1)
+                if (indeks == -1)
                 {
-                    Console.WriteLine("Nieobsługiwany nominał: " + moneta + " zł");
                     zwrocone++;
                     continue;
                 }
 
-                // Sprawdzamy, czy w automacie jest miejsce.
-                if (liczbaMonet[numer] >= 3)
+                if (iloscMonet[indeks] >= pojemnosc)
                 {
-                    Console.WriteLine("Brak miejsca na monetę: " + moneta + " zł");
                     zwrocone++;
                     continue;
                 }
 
-                // Przyjmujemy monetę i wpłacamy ją na konto.
-                liczbaMonet[numer]++;
-                konto.Wplac(moneta);
-                Console.WriteLine("Moneta przyjęta: " + moneta + " zł");
+                iloscMonet[indeks]++;
+                konto.Wplac(wartosc);
+
                 przyjete++;
             }
 
-            Console.WriteLine("Przyjęto monet: " + przyjete);
-            Console.WriteLine("Zwrócono monet: " + zwrocone);
+            Console.WriteLine("\nPrzyjęte monety: " + przyjete);
+            Console.WriteLine("Zwrócone monety: " + zwrocone);
         }
 
         public void PokazMonety()
         {
-            // Pokazujemy monety, które zostały w automacie do wpłat.
-            decimal suma = 0;
-            Console.WriteLine("Monety w automacie do wpłat:");
+            Console.WriteLine("\nMonety w automacie:");
 
-            for (int i = 0; i < Nominaly.Length; i++)
+            decimal suma = 0;
+
+            for (int i = 0; i < PrzyjmowaneMonety.Length; i++)
             {
-                Console.WriteLine(Nominaly[i] + " zł: " + liczbaMonet[i]);
-                suma += Nominaly[i] * liczbaMonet[i];
+                Console.WriteLine(
+                    PrzyjmowaneMonety[i] + " zł: " + iloscMonet[i]
+                );
+
+                suma += PrzyjmowaneMonety[i] * iloscMonet[i];
             }
 
-            Console.WriteLine("Razem: " + suma + " zł");
+            Console.WriteLine("Łączna wartość: " + suma + " zł");
         }
     }
 }
