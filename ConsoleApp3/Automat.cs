@@ -8,21 +8,22 @@ namespace KontoNaMonety
     {
         private readonly decimal[] PrzyjmowaneMonety = Nominaly.Lista;
 
-        private int[] iloscMonet = new int[6];
+        private int[] iloscMonet = new int[Nominaly.Lista.Length];
 
         private int pojemnosc = 3;
 
         public void WrzucMonety(string tekstMonet, Konto konto)
         {
-            string[] monety = tekstMonet.Split(' ');
+            string[] monety = tekstMonet.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             int przyjete = 0;
             int zwrocone = 0;
 
             foreach (string moneta in monety)
             {
+                string zapis = moneta.Replace(",", ".");
                 bool czyPoprawna = decimal.TryParse(
-                    moneta,
+                    zapis,
                     NumberStyles.Number,
                     CultureInfo.InvariantCulture,
                     out decimal wartosc
@@ -30,6 +31,7 @@ namespace KontoNaMonety
 
                 if (!czyPoprawna)
                 {
+                    Console.WriteLine("Nieudany odczyt monety: " + moneta);
                     zwrocone++;
                     continue;
                 }
@@ -38,18 +40,21 @@ namespace KontoNaMonety
 
                 if (indeks == -1)
                 {
+                    Console.WriteLine("Zła moneta: " + wartosc);
                     zwrocone++;
                     continue;
                 }
 
                 if (iloscMonet[indeks] >= pojemnosc)
                 {
+                    Console.WriteLine("Brak miejsca na monetę " + wartosc + " zł, zwracam.");
                     zwrocone++;
                     continue;
                 }
 
                 iloscMonet[indeks]++;
                 konto.Wplac(wartosc);
+                Console.WriteLine("Moneta przyjęta: " + wartosc + " zł");
 
                 przyjete++;
             }
