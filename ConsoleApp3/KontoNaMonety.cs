@@ -36,7 +36,15 @@ namespace KontoNaMonety
         {
             return _saldo;
         }
-
+        public bool Wyplac(decimal kwota)
+        {
+            if (kwota <= 0 || kwota > _saldo)
+            {
+                return false;
+            }
+            _saldo -= kwota;
+            return true;
+        }
         public void PokazHistorieWplat()
         {
             Console.WriteLine("\nHistoria wpłat:");
