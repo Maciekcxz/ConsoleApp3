@@ -13,6 +13,7 @@ namespace KontoNaMonety
             if (indeks == -1)
             {
                 Console.WriteLine("Bankomat nie obsługuje nominału " + nominal + " zł. Nic nie załadowano.");
+                
                 return;
             }
 
@@ -24,6 +25,22 @@ namespace KontoNaMonety
 
             iloscMonet[indeks] += ilosc;
             Console.WriteLine("Załadowano " + ilosc + " monet po " + nominal + " zł.");
+        
+       }
+           public void PokazMonety()
+        {
+            Console.WriteLine("\nMonety w bankomacie:");
+
+            decimal suma = 0;
+
+            for (int i = 0; i < Nominaly.Lista.Length; i++)
+            {
+                Console.WriteLine(Nominaly.Lista[i] + " zł: " + iloscMonet[i]);
+
+                suma += Nominaly.Lista[i] * iloscMonet[i];
+            }
+
+            Console.WriteLine("Łączna wartość: " + suma + " zł");
         }
     }
 }
