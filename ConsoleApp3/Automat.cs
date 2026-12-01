@@ -6,10 +6,7 @@ namespace KontoNaMonety
 {
     internal class Automat
     {
-        private readonly decimal[] PrzyjmowaneMonety =
-        {
-            5m, 2m, 1m, 0.5m, 0.2m, 0.1m
-        };
+        private readonly decimal[] PrzyjmowaneMonety = Nominaly.Lista;
 
         private int[] iloscMonet = new int[6];
 
@@ -78,5 +75,10 @@ namespace KontoNaMonety
 
             Console.WriteLine("Łączna wartość: " + suma + " zł");
         }
+    }
+
+    internal class Nominaly
+    {
+        public static readonly decimal[] Lista = { 5m, 2m, 1m, 0.5m, 0.2m, 0.1m };
     }
 }
