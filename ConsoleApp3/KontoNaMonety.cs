@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 
@@ -55,5 +54,28 @@ namespace KontoNaMonety
                 Console.WriteLine("Wpłata: " + kwota + " zł");
             }
         }
+
+        public decimal SumaWplat()
+        {
+            decimal suma = 0;
+            foreach (decimal kwota in historiaWplat)
+            {
+                suma += kwota;
+            }
+            return suma;
+        }
+
+        public decimal NajwiekszaWplata()
+        {
+            decimal najwieksza = 0; // przy pustej historii zostanie 0
+            foreach (decimal kwota in historiaWplat)
+            {
+                if (kwota > najwieksza)
+                {
+                    najwieksza = kwota;
+                }
+            }
+            return najwieksza;
+        }
     }
-} 
+}

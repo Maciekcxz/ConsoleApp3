@@ -10,11 +10,13 @@ namespace KontoNaMonety
             Konto kontonaMonety = new Konto();
             Automat automat = new Automat();
 
-            Console.WriteLine("Numer konta: " + kontonaMonety.NumerKonta);
+           
 
             automat.WrzucMonety("7 2 1 5 ", kontonaMonety);
            
+            
             automat.WrzucMonety("1 1 1 1 0.5 abc", kontonaMonety);
+            automat.WrzucMonete(kontonaMonety, "2");
             Bankomat bankomat = new Bankomat();
             bankomat.ZaladujMonety(2m, 3);
             bankomat.ZaladujMonety(1m, 2);
@@ -37,10 +39,14 @@ namespace KontoNaMonety
             Console.WriteLine("\n--- PODSUMOWANIE ---");
 
             Console.WriteLine("Stan konta: " + kontonaMonety.StanKonta() + " zł");
-
+            Console.WriteLine("Numer konta: " + kontonaMonety.NumerKonta);
+            Console.WriteLine("Suma wpłat: " + kontonaMonety.SumaWplat() + " zł");
+            Console.WriteLine("Największa wpłata: " + kontonaMonety.NajwiekszaWplata() + " zł");
+            Console.WriteLine("Największa wpłata na drugim koncie: " + drugieKonto.NajwiekszaWplata() + " zł");
             kontonaMonety.PokazHistorieWplat();
 
             automat.PokazMonety();
+            bankomat.PokazMonety();
         }
     }
 }
