@@ -12,52 +12,71 @@ namespace KontoNaMonety
 
         private int pojemnosc = 3;
 
+        // zwraca wartość przyjętej monety albo 0, gdy ją oddaje
+        private decimal PrzyjmijMonete(string moneta)
+        {
+            string zapis = moneta.Replace(",", ".");
+            bool czyPoprawna = decimal.TryParse(
+                zapis,
+                NumberStyles.Number,
+                CultureInfo.InvariantCulture,
+                out decimal wartosc
+            );
+
+            if (!czyPoprawna)
+            {
+                Console.WriteLine("Nieudany odczyt monety: " + moneta);
+                return 0;
+            }
+
+            int indeks = Array.IndexOf(PrzyjmowaneMonety, wartosc);
+
+            if (indeks == -1)
+            {
+                Console.WriteLine("Zła moneta: " + wartosc);
+                return 0;
+            }
+
+            if (iloscMonet[indeks] >= pojemnosc)
+            {
+                Console.WriteLine("Brak miejsca na monetę " + wartosc + " zł, zwracam.");
+                return 0;
+            }
+
+            iloscMonet[indeks]++;
+            Console.WriteLine("Moneta przyjęta: " + wartosc + " zł");
+            return wartosc;
+        }
+
+        public void WrzucMonete(Konto konto, string moneta)
+        {
+            konto.Wplac(PrzyjmijMonete(moneta));
+        }
+
         public void WrzucMonety(string tekstMonet, Konto konto)
         {
             string[] monety = tekstMonet.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             int przyjete = 0;
             int zwrocone = 0;
+            decimal suma = 0;
 
             foreach (string moneta in monety)
             {
-                string zapis = moneta.Replace(",", ".");
-                bool czyPoprawna = decimal.TryParse(
-                    zapis,
-                    NumberStyles.Number,
-                    CultureInfo.InvariantCulture,
-                    out decimal wartosc
-                );
+                decimal wartosc = PrzyjmijMonete(moneta);
 
-                if (!czyPoprawna)
+                if (wartosc > 0)
                 {
-                    Console.WriteLine("Nieudany odczyt monety: " + moneta);
-                    zwrocone++;
-                    continue;
+                    przyjete++;
+                    suma += wartosc;
                 }
-
-                int indeks = Array.IndexOf(PrzyjmowaneMonety, wartosc);
-
-                if (indeks == -1)
+                else
                 {
-                    Console.WriteLine("Zła moneta: " + wartosc);
                     zwrocone++;
-                    continue;
                 }
-
-                if (iloscMonet[indeks] >= pojemnosc)
-                {
-                    Console.WriteLine("Brak miejsca na monetę " + wartosc + " zł, zwracam.");
-                    zwrocone++;
-                    continue;
-                }
-
-                iloscMonet[indeks]++;
-                konto.Wplac(wartosc);
-                Console.WriteLine("Moneta przyjęta: " + wartosc + " zł");
-
-                przyjete++;
             }
+
+            konto.Wplac(suma); // cała garść to jedna wpłata, 0 konto pomija
 
             Console.WriteLine("\nPrzyjęte monety: " + przyjete);
             Console.WriteLine("Zwrócone monety: " + zwrocone);
