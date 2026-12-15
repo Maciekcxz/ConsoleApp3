@@ -4,8 +4,12 @@ using System.Globalization;
 
 namespace KontoNaMonety
 {
-    internal class Wplatomat
+    internal class Wplatomat : Automat
     {
+        public override string Nazwa
+        {
+            get { return "Wpłatomat"; }
+        }
         private readonly decimal[] PrzyjmowaneMonety = Nominaly.Lista;
 
         private int[] iloscMonet = new int[Nominaly.Lista.Length];

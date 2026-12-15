@@ -2,9 +2,16 @@ using System;
 
 namespace KontoNaMonety
 {
-    internal class Bankomat
+    internal class Bankomat : Automat
     {
-        private int[] iloscMonet = new int[Nominaly.Lista.Length];
+        public override string Nazwa
+        {
+            get { return "Bankomat"; }
+        }
+        public Bankomat()
+        {
+            pojemnosc = 10;
+        }
 
         public void ZaladujMonety(decimal nominal, int ilosc)
         {
@@ -23,29 +30,25 @@ namespace KontoNaMonety
                 return;
             }
 
-            iloscMonet[indeks] += ilosc;
-            Console.WriteLine("Załadowano " + ilosc + " monet po " + nominal + " zł.");
+            int zaladowane = ilosc;
 
-        }
-        public void PokazMonety()
-        {
-
-            Console.WriteLine("\nMonety w bankomacie:");
-
-            decimal suma = 0;
-
-            for (int i = 0; i < Nominaly.Lista.Length; i++)
+            if (ilosc > WolneMiejsce(indeks))
             {
-                Console.WriteLine(Nominaly.Lista[i] + " zł: " + iloscMonet[i]);
-
-                suma += Nominaly.Lista[i] * iloscMonet[i];
+                zaladowane = WolneMiejsce(indeks);
             }
 
-            Console.WriteLine("Łączna wartość: " + suma + " zł");
+            int niezmiescilo = ilosc - zaladowane;
+
+            iloscMonet[indeks] += zaladowane;
+            Console.WriteLine("Załadowano " + zaladowane + " monet po " + nominal + " zł.");
+
+            if (niezmiescilo > 0)
+            {
+                Console.WriteLine("Nie zmieściło się " + niezmiescilo + " monet po " + nominal + " zł.");
+            }
+
         }
-
-
-
+        
                 public void Wyplac(Konto konto, decimal kwota)
         {
             if (kwota <= 0)
@@ -72,7 +75,6 @@ namespace KontoNaMonety
                     pozostalo -= Nominaly.Lista[i];
                 }
             }
-
             if (pozostalo != 0)
             {
                 Console.WriteLine("Odmowa: bankomat nie może wydać dokładnie " + kwota + " zł.");
