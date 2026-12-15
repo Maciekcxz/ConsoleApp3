@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace KontoNaMonety
 {
-    internal class Automat
+    internal class Wplatomat
     {
         private readonly decimal[] PrzyjmowaneMonety = Nominaly.Lista;
 
