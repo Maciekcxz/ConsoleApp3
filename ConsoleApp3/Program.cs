@@ -26,12 +26,17 @@ namespace KontoNaMonety
             bankomat.Wyplac(kontonaMonety, 4.5m); // uda się
             bankomat.Wyplac(kontonaMonety, 100m); // za mało na koncie
             bankomat.Wyplac(kontonaMonety, 0.3m); // brak takich monet
-
+                                                  // pokaz: ładowanie więcej monet, niż się mieści
+            Bankomat probnyBankomat = new Bankomat();
+            probnyBankomat.ZaladujMonety(5m, 12); // dwie monety się nie zmieszczą
+            
             Konto drugieKonto = new Konto();
             Console.WriteLine("Numer drugiego konta: " + drugieKonto.NumerKonta);
 
             Console.WriteLine("\n--- PODSUMOWANIE ---");
-
+            // saldo to 8 zl a suma wplat to 12.5 zl bo wyplata z bankomatu zmniejsza saldo
+            // ale nie usuwa wplat z historii. historia pamieta tylko wplaty
+            // a saldo to wplaty minus wyplaty czyli 12.5 - 4.5 = 8
             Console.WriteLine("Stan konta: " + kontonaMonety.StanKonta() + " zł");
             Console.WriteLine("Numer konta: " + kontonaMonety.NumerKonta);
             Console.WriteLine("Suma wpłat: " + kontonaMonety.SumaWplat() + " zł");

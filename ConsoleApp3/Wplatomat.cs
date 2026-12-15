@@ -12,9 +12,7 @@ namespace KontoNaMonety
         }
         private readonly decimal[] PrzyjmowaneMonety = Nominaly.Lista;
 
-        private int[] iloscMonet = new int[Nominaly.Lista.Length];
-
-        private int pojemnosc = 3;
+       
 
         // zwraca wartość przyjętej monety albo 0, gdy ją oddaje
         private decimal PrzyjmijMonete(string moneta)
@@ -86,23 +84,8 @@ namespace KontoNaMonety
             Console.WriteLine("Zwrócone monety: " + zwrocone);
         }
 
-        public void PokazMonety()
-        {
-            Console.WriteLine("\nMonety w automacie:");
 
-            decimal suma = 0;
-
-            for (int i = 0; i < PrzyjmowaneMonety.Length; i++)
-            {
-                Console.WriteLine(
-                    PrzyjmowaneMonety[i] + " zł: " + iloscMonet[i]
-                );
-
-                suma += PrzyjmowaneMonety[i] * iloscMonet[i];
-            }
-
-            Console.WriteLine("Łączna wartość: " + suma + " zł");
-        }
+        
     }
 
     internal class Nominaly
